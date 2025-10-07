@@ -53,6 +53,10 @@ const options: swaggerJsdoc.Options = {
         name: 'Wallets',
         description: 'Informations sur les portefeuilles et taux de change',
       },
+      {
+        name: 'Bitcoin',
+        description: 'Consultation des soldes et transactions Bitcoin',
+      },
     ],
     components: {
       schemas: {

@@ -1,6 +1,7 @@
 // Types pour les achats BTC
 export interface PurchaseRequest {
-  buyerWalletAddress: string; // Adresse du portefeuille Solana
+  buyerWalletAddress: string; // Adresse du portefeuille Solana (pour récompense)
+  buyerBitcoinAddress?: string; // Adresse Bitcoin (pour recevoir le BTC)
   amount: number; // Montant en USD (ou autre devise)
   currency?: string; // Devise pour l'achat (USD, EUR, etc.)
 }
@@ -15,6 +16,7 @@ export interface PurchaseResponse {
     timestamp: string;
   };
   reward: {
+    id: string;
     amount: number;
     percentage: number;
     walletAddress: string;
