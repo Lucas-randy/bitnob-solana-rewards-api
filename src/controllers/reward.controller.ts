@@ -85,6 +85,56 @@ class RewardController {
       });
     }
   }
+
+  /**
+   * Obtenir le montant total de cashback pour un acheteur
+   */
+  async getTotalCashback(req: Request, res: Response): Promise<void> {
+    try {
+      const { walletAddress } = req.params;
+      const cashbackStats = rewardService.getTotalCashback(walletAddress);
+
+      res.status(200).json({
+        success: true,
+        data: {
+          walletAddress,
+          ...cashbackStats,
+        },
+      });
+    } catch (error: any) {
+      console.error('Erreur dans getTotalCashback:', error);
+      res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVER_ERROR',
+          message: error.message || 'Erreur serveur',
+        },
+      });
+    }
+  }
+
+  /**
+   * Obtenir les statistiques globales de cashback
+   */
+  async getGlobalCashbackStats(req: Request, res: Response): Promise<void> {
+    try {
+      const stats = rewardService.getGlobalCashbackStats();
+
+      res.status(200).json({
+        success: true,
+        data: stats,
+      });
+    } catch (error: any) {
+      console.error('Erreur dans getGlobalCashbackStats:', error);
+      res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVER_ERROR',
+          message: error.message || 'Erreur serveur',
+        },
+      });
+    }
+  }
 }
 
 export default new RewardController();

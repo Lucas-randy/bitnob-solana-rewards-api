@@ -61,4 +61,52 @@ router.get('/bitnob', walletController.getBitnobBalance);
  */
 router.get('/btc-rate', walletController.getBTCRate);
 
+/**
+ * @swagger
+ * /api/wallets/usdc/{address}:
+ *   get:
+ *     summary: Obtenir le solde USDC d'un portefeuille Solana
+ *     tags: [Wallets]
+ *     parameters:
+ *       - in: path
+ *         name: address
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Adresse du portefeuille Solana
+ *         example: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+ *     responses:
+ *       200:
+ *         description: Solde USDC du portefeuille
+ *       400:
+ *         description: Adresse invalide
+ *       500:
+ *         description: Erreur serveur
+ */
+router.get('/usdc/:address', walletController.getUSDCBalance);
+
+/**
+ * @swagger
+ * /api/wallets/all-balances/{address}:
+ *   get:
+ *     summary: Obtenir tous les soldes (SOL + USDC) d'un portefeuille Solana
+ *     tags: [Wallets]
+ *     parameters:
+ *       - in: path
+ *         name: address
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Adresse du portefeuille Solana
+ *         example: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+ *     responses:
+ *       200:
+ *         description: Tous les soldes du portefeuille
+ *       400:
+ *         description: Adresse invalide
+ *       500:
+ *         description: Erreur serveur
+ */
+router.get('/all-balances/:address', walletController.getAllBalances);
+
 export default router;

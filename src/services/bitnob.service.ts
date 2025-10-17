@@ -30,14 +30,17 @@ class BitnobService {
     currency: string = 'USD',
     bitcoinAddress?: string
   ): Promise<BitnobPurchaseResponse> {
-    // MODE SIMULATION - Retourne des données fictives
+    // MODE SIMULATION - Retourne des données fictives avec vrai taux
     if (this.useMockMode) {
       console.log(`💡 Mode simulation: Achat de ${amount} ${currency} en BTC`);
       
-      const btcRate = 45000; // Taux BTC approximatif
+      // Utiliser le vrai taux même en simulation
+      const btcRate = await this.getBTCRate(currency);
       const cryptoAmount = amount / btcRate;
       const fee = amount * 0.01; // 1% de frais
       const total = amount + fee;
+
+      console.log(`💱 Taux BTC/${currency}: ${btcRate}`);
 
       return {
         status: 'success',
@@ -66,10 +69,12 @@ class BitnobService {
         throw new Error('Wallet BTC non trouvé');
       }
 
-      // 2. Convertir le montant USD en satoshis (approximatif)
-      const btcRate = 45000; // Taux approximatif, à améliorer
+      // 2. Convertir le montant USD en satoshis avec le vrai taux
+      const btcRate = await this.getBTCRate(currency);
       const btcAmount = amount / btcRate;
       const satoshis = Math.floor(btcAmount * 100000000);
+      
+      console.log(`💱 Conversion: ${amount} ${currency} = ${btcAmount} BTC (taux: ${btcRate})`);
 
       // 3. Envoyer du BTC à l'adresse de l'acheteur
       const recipientAddress = bitcoinAddress || 'tb1q9h0yjdupyfpxfjg24rpx755xrplvzd9hz2nj7v';
@@ -135,21 +140,29 @@ class BitnobService {
   }
 
   /**
-   * Obtenir le taux de change BTC
+   * Obtenir le taux de change BTC en temps réel
    */
   async getBTCRate(currency: string = 'USD'): Promise<number> {
-    // Taux fixes (à mettre à jour régulièrement ou utiliser une API externe)
-    const rates: { [key: string]: number } = {
-      'USD': 45000,
-      'EUR': 42000,
-      'NGN': 35000000,
-      'GBP': 36000,
-    };
-
-    // En mode réel, on pourrait utiliser une API externe comme CoinGecko
-    // Pour l'instant, on retourne les taux fixes
-    console.log(`📊 Taux BTC/${currency}: ${rates[currency] || 45000}`);
-    return rates[currency] || 45000;
+    // Importer le service de prix crypto
+    const cryptoPriceService = require('./crypto-price.service').default;
+    
+    try {
+      // Récupérer le vrai cours en temps réel
+      const rate = await cryptoPriceService.getBTCRate(currency);
+      return rate;
+    } catch (error: any) {
+      console.error('❌ Erreur lors de la récupération du taux:', error.message);
+      
+      // Fallback sur des taux approximatifs
+      const fallbackRates: { [key: string]: number } = {
+        'USD': 65000,
+        'EUR': 60000,
+        'NGN': 95000000,
+        'GBP': 52000,
+      };
+      
+      return fallbackRates[currency] || 65000;
+    }
   }
 
   /**

@@ -102,6 +102,71 @@ class RewardService {
   getAllRewards(): Reward[] {
     return Array.from(this.rewards.values());
   }
+
+  /**
+   * Calculer le montant total de cashback pour un acheteur
+   * @param buyerWalletAddress - Adresse du wallet de l'acheteur
+   * @returns Objet avec les statistiques de cashback
+   */
+  getTotalCashback(buyerWalletAddress: string): {
+    totalCashbackUSD: number;
+    totalCashbackSOL: number;
+    totalPurchases: number;
+    completedRewards: number;
+    pendingRewards: number;
+    failedRewards: number;
+  } {
+    const userRewards = this.getRewardsByBuyer(buyerWalletAddress);
+
+    const totalCashbackUSD = userRewards
+      .filter((r) => r.status === 'completed')
+      .reduce((sum, r) => sum + r.rewardAmount, 0);
+
+    const totalCashbackSOL = userRewards
+      .filter((r) => r.status === 'completed')
+      .reduce((sum, r) => sum + (r.rewardAmount / 100), 0);
+
+    const completedRewards = userRewards.filter((r) => r.status === 'completed').length;
+    const pendingRewards = userRewards.filter((r) => r.status === 'pending').length;
+    const failedRewards = userRewards.filter((r) => r.status === 'failed').length;
+
+    return {
+      totalCashbackUSD,
+      totalCashbackSOL,
+      totalPurchases: userRewards.length,
+      completedRewards,
+      pendingRewards,
+      failedRewards,
+    };
+  }
+
+  /**
+   * Obtenir les statistiques globales de cashback
+   * @returns Statistiques pour tous les utilisateurs
+   */
+  getGlobalCashbackStats(): {
+    totalCashbackDistributed: number;
+    totalUsers: number;
+    totalRewards: number;
+    completedRewards: number;
+  } {
+    const allRewards = this.getAllRewards();
+    const completedRewards = allRewards.filter((r) => r.status === 'completed');
+
+    const totalCashbackDistributed = completedRewards.reduce(
+      (sum, r) => sum + r.rewardAmount,
+      0
+    );
+
+    const uniqueUsers = new Set(allRewards.map((r) => r.buyerWalletAddress));
+
+    return {
+      totalCashbackDistributed,
+      totalUsers: uniqueUsers.size,
+      totalRewards: allRewards.length,
+      completedRewards: completedRewards.length,
+    };
+  }
 }
 
 export default new RewardService();

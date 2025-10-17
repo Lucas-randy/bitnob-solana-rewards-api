@@ -16,8 +16,6 @@ import solanaService from './solana.service';
  * Purchases
 Opérations d'achat BTC avec récompenses
 
-
-
 POST
 /api/purchases
 Créer un achat BTC avec récompense
